@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>概念词表评审 v0</title>
+<style>
+:root { --blue:#2563eb; --bg:#f8fafc; --card:#fff; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --red:#dc2626; --green:#16a34a; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); padding-bottom:90px; }
+.wrap { max-width:760px; margin:0 auto; padding:16px; }
+h1 { font-size:20px; margin:12px 0 4px; }
+.sub { color:var(--muted); font-size:13px; line-height:1.6; margin-bottom:12px; }
+.who { display:flex; gap:8px; margin:14px 0; }
+.who button { flex:1; padding:10px; border:1.5px solid var(--border); background:#fff; border-radius:10px; font-size:15px; cursor:pointer; }
+.who button.on { border-color:var(--blue); background:#eff6ff; color:var(--blue); font-weight:600; }
+.grp { margin:20px 0 8px; font-size:16px; font-weight:700; display:flex; justify-content:space-between; align-items:baseline; }
+.grp small { color:var(--muted); font-weight:400; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:10px; }
+.card.changed { border-color:var(--blue); }
+.k { font-family:ui-monospace,monospace; font-size:12px; color:var(--muted); }
+.zh { font-size:16px; font-weight:600; margin:2px 0; }
+.def { font-size:13px; color:var(--muted); line-height:1.5; margin-bottom:8px; }
+.opts { display:flex; flex-wrap:wrap; gap:6px; }
+.opts label { border:1px solid var(--border); border-radius:8px; padding:6px 10px; font-size:13px; cursor:pointer; user-select:none; }
+.opts input { display:none; }
+.opts label:has(input:checked) { border-color:var(--blue); background:#eff6ff; color:var(--blue); font-weight:600; }
+.opts label.del:has(input:checked) { border-color:var(--red); background:#fef2f2; color:var(--red); }
+.extra { margin-top:8px; display:none; }
+.extra.show { display:block; }
+.extra input, .note input, .addrow input { width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:14px; margin-top:6px; }
+.note { margin-top:6px; }
+.addbox { background:#f0fdf4; border:1px dashed var(--green); border-radius:12px; padding:12px 14px; margin:6px 0 16px; }
+.addbox h4 { font-size:14px; color:var(--green); margin-bottom:4px; }
+.addbox p { font-size:12px; color:var(--muted); margin-bottom:6px; }
+.addbtn { margin-top:8px; padding:8px 14px; border:1px solid var(--green); color:var(--green); background:#fff; border-radius:8px; font-size:13px; cursor:pointer; }
+.bar { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--border); padding:10px 16px; display:flex; gap:8px; align-items:center; box-shadow:0 -4px 12px rgba(0,0,0,.06); }
+.bar .stat { font-size:13px; color:var(--muted); flex:1; min-width:70px; }
+.bar button { padding:10px 14px; border:none; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; }
+#btnCopy { background:var(--blue); color:#fff; }
+#btnMail { background:#0f172a; color:#fff; }
+.toast { position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 18px; border-radius:10px; font-size:14px; opacity:0; transition:.3s; pointer-events:none; }
+.toast.show { opacity:1; }
+.hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>概念词表评审 v0</h1>
+<div class="sub">
+先点你的名字，只显示你负责的部分。<b>默认=保留，只动有意见的条目。</b>每条约30秒：①能想起2个真实例子吗？②和相近标签分得开吗？③叫法是圈内行话吗？<br>
+拿不准就选"保留"并在备注写 <b>?</b>。全部看完后点底部<b>「复制结果」</b>发回群里，或<b>「邮件提交」</b>。填写自动保存在本机，中途关掉也不丢。
+</div>
+<div class="who" id="who"></div>
+<div id="form"></div>
+</div>
+<div class="bar">
+  <div class="stat" id="stat">改动 0 条</div>
+  <button id="btnCopy">复制结果</button>
+  <button id="btnMail">邮件提交</button>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const DATA = [{"group": "通用推理模式", "owner": "Lance", "items": [{"key": "inversion", "zh": "反向思考", "def": "先问反面（如何失败/什么摧毁它）再推正面"}, {"key": "reductio", "zh": "归谬法", "def": "假设对方命题成立推出矛盾"}, {"key": "definition_replacement", "zh": "定义替换", "def": "用更本质的定义替换流行定义（如风险=永久损失而非波动）"}, {"key": "base_rate", "zh": "基准率思维", "def": "用历史同类案例的统计频率作先验"}, {"key": "expected_value", "zh": "期望值计算", "def": "概率加权收益/损失的显式计算"}, {"key": "asymmetry", "zh": "不对称性/凸性", "def": "上行与下行的非对称暴露（凸性/期权性）"}, {"key": "second_order", "zh": "第二层思维", "def": "共识已定价，超额来自对共识的再判断"}, {"key": "reflexivity", "zh": "反身性", "def": "价格反过来改变基本面的双向循环"}, {"key": "circle_of_competence", "zh": "能力圈", "def": "知道边界比扩大范围重要"}, {"key": "margin_of_safety", "zh": "安全边际", "def": "价格与估值间的容错缓冲"}, {"key": "incentives", "zh": "激励机制分析", "def": "行为由激励结构而非宣称的价值观决定"}, {"key": "institutional_imperative", "zh": "制度性强制力", "def": "组织模仿/惯性/吸收资金的系统性非理性"}, {"key": "opportunity_cost", "zh": "机会成本", "def": "以最佳替代方案为标尺衡量决策"}, {"key": "time_horizon_arbitrage", "zh": "时间维度套利", "def": "更长期限本身构成的竞争优势"}, {"key": "position_sizing", "zh": "仓位管理", "def": "下注大小与确信度/赔率的匹配"}, {"key": "thesis_discipline", "zh": "论文纪律", "def": "持仓理由被证伪即离场，与价格无关"}, {"key": "calibration", "zh": "置信校准", "def": "区分确定/大概率/猜测并如实表达"}, {"key": "mistake_analysis", "zh": "错误复盘", "def": "对自身错误的结构化归因与修正"}, {"key": "knowing_vs_doing", "zh": "知行分裂", "def": "明知正确做法而情绪驱动违背（利弗莫尔棉花）"}, {"key": "consensus_mapping", "zh": "共识定位", "def": "先判断市场已相信什么再找分歧点"}, {"key": "regime_dependence", "zh": "环境依赖性", "def": "结论只在特定市场环境成立，环境切换即失效"}, {"key": "aggregation_of_clues", "zh": "多源线索交叉验证", "def": "独立信息源的相互印证与矛盾裁决"}]}, {"group": "估值与企业分析", "owner": "Lance", "items": [{"key": "intrinsic_value", "zh": "内在价值", "def": "未来现金流折现的估值锚"}, {"key": "owner_earnings", "zh": "股东盈余", "def": "净利+折旧-维持性资本开支"}, {"key": "moat", "zh": "护城河", "def": "阻止竞争侵蚀超额回报的结构性壁垒"}, {"key": "pricing_power", "zh": "定价权", "def": "提价不失客户的能力（特许经营权检验）"}, {"key": "reinvestment_runway", "zh": "再投资跑道", "def": "高回报率下持续投入增量资本的空间"}, {"key": "capital_allocation", "zh": "资本配置", "def": "管理层对留存利润的配置质量"}, {"key": "buyback_discipline", "zh": "回购纪律", "def": "回购仅在价格低于内在价值时创造价值"}, {"key": "quality_vs_price", "zh": "质量与价格权衡", "def": "伟大公司合理价 vs 平庸公司便宜价"}, {"key": "earnings_quality", "zh": "盈利质量", "def": "报告利润与真实经济利润的差异识别"}, {"key": "accounting_redflags", "zh": "财务红旗", "def": "造假/操纵的报表信号"}, {"key": "management_assessment", "zh": "管理层评估", "def": "能力/诚信/股东导向的判断"}, {"key": "power_law_returns", "zh": "幂律回报", "def": "极少数公司创造绝大部分财富（贝森宾德）"}, {"key": "expectations_investing", "zh": "预期投资", "def": "股价隐含预期的反推与验证（莫布森）"}, {"key": "cross_document_check", "zh": "跨文档交叉验证", "def": "多份研报/财报/新闻的共识与分歧提取"}]}, {"group": "宏观与固收", "owner": "Zane", "items": [{"key": "credit_cycle", "zh": "信贷周期", "def": "信贷扩张收缩驱动的繁荣萧条序列"}, {"key": "liquidity_plumbing", "zh": "货币管道", "def": "准备金/回购/互换额度等美元流动性机制（Pozsar）"}, {"key": "duration_risk", "zh": "久期风险", "def": "利率变动对债券价格的敏感度管理"}, {"key": "credit_spread", "zh": "信用利差", "def": "利差水平/分位与风险补偿的判断"}, {"key": "covenant_analysis", "zh": "条款分析", "def": "债券文件中投资者保护条款的强弱"}, {"key": "capital_structure", "zh": "资本结构分层", "def": "偿付顺位与结构性次级问题"}, {"key": "default_recovery", "zh": "违约与回收", "def": "违约概率与回收率的情景估算"}, {"key": "distressed_cycle", "zh": "困境债周期", "def": "强制卖盘/流动性折价中的逆向机会（马克斯）"}, {"key": "fed_reaction_function", "zh": "央行反应函数", "def": "货币当局的目标与行为模式推断"}, {"key": "debt_sustainability", "zh": "债务可持续性", "def": "债务/收入/利率的长期动态（达利欧/Hunt）"}, {"key": "inflation_regime", "zh": "通胀环境", "def": "通胀/通缩环境判断及资产含义"}, {"key": "currency_dynamics", "zh": "汇率动力学", "def": "利差/资本流动/政策的汇率传导"}, {"key": "fallen_angel", "zh": "评级悬崖", "def": "评级下调触发的被动抛售与技术性错价"}, {"key": "cross_market_rv", "zh": "跨市场比价", "def": "境内外/币种间同风险资产的相对价值"}]}, {"group": "A股与博弈", "owner": "凯文", "items": [{"key": "sentiment_cycle", "zh": "情绪周期", "def": "启动/发酵/高潮/分歧/退潮的市场情绪阶段"}, {"key": "limit_up_dynamics", "zh": "涨停板博弈", "def": "连板梯队/封单/炸板率的短线信号体系"}, {"key": "hot_money_behavior", "zh": "游资行为", "def": "席位性质与接力/一日游模式识别"}, {"key": "theme_speculation", "zh": "题材炒作", "def": "题材生命周期与龙头/补涨结构"}, {"key": "policy_market", "zh": "政策市", "def": "政策表态强度分级与兑现率判断"}, {"key": "weak_side_system", "zh": "弱者体系", "def": "承认信息劣势前提下的赔率化决策（冯柳）"}, {"key": "chan_structure", "zh": "缠论结构", "def": "走势分类/中枢/背驰的技术框架"}, {"key": "retail_structure", "zh": "散户结构", "def": "散户主导市场的行为特征与反身效应"}, {"key": "northbound_flow", "zh": "北向资金", "def": "外资流向的性质与风格含义"}, {"key": "disclosure_decoding", "zh": "公告解码", "def": "减持/回购/业绩预告的真实信号还原"}, {"key": "analyst_euphemism", "zh": "研报话外之音", "def": "评级通胀语境下的措辞解码"}, {"key": "shell_value", "zh": "壳价值与保壳", "def": "退市规则约束下的博弈估值"}, {"key": "crowding_unwind", "zh": "抱团瓦解", "def": "机构持仓拥挤的形成与崩解信号"}]}, {"group": "商品与CTA", "owner": "Zane", "items": [{"key": "term_structure", "zh": "期限结构", "def": "contango/backwardation 及展期收益"}, {"key": "inventory_basis", "zh": "库存与基差", "def": "现货紧张度的核心证据链"}, {"key": "supply_shock", "zh": "供给冲击", "def": "地缘/天气/事故的冲击幅度与衰减估算"}, {"key": "industry_margin", "zh": "产业链利润", "def": "上下游利润分配与跨品种套利"}, {"key": "cot_positioning", "zh": "持仓结构", "def": "投机/商业持仓的拥挤度与反转信号"}, {"key": "delivery_game", "zh": "交割博弈", "def": "仓单/持仓比与逼仓风险"}, {"key": "trend_following", "zh": "趋势跟踪", "def": "系统化的入场/加仓/离场规则（海龟）"}, {"key": "systematic_discipline", "zh": "系统纪律", "def": "规则执行与主观干预的边界（Seykota）"}, {"key": "seasonality", "zh": "季节性", "def": "供需的历法规律与偏离判断"}, {"key": "gold_macro", "zh": "黄金宏观定价", "def": "实际利率/央行购金/避险的因子切换"}, {"key": "convexity_hedging", "zh": "凸性对冲", "def": "尾部保护的成本与配置（Cole/Taleb）"}]}, {"group": "Crypto", "owner": "Lance", "items": [{"key": "onchain_forensics", "zh": "链上取证", "def": "地址实体/交易所流向的行为推断"}, {"key": "funding_dynamics", "zh": "资金费率结构", "def": "永续费率/OI/爆仓密度的短线体系"}, {"key": "liquidation_cascade", "zh": "清算瀑布", "def": "杠杆连锁清算的路径推演"}, {"key": "tokenomics", "zh": "代币经济", "def": "解锁/通胀/质押的供给动力学"}, {"key": "stablecoin_risk", "zh": "稳定币风险", "def": "脱锚性质分类与死亡螺旋条件"}, {"key": "altseason_rotation", "zh": "山寨轮动", "def": "BTC主导率与板块扩散的周期结构"}, {"key": "crypto_macro_link", "zh": "币宏观联动", "def": "美元流动性与加密资产的传导（Hayes）"}, {"key": "defi_yield_decomposition", "zh": "收益分解", "def": "真实收益与补贴的区分及风险定价"}, {"key": "exchange_counterparty", "zh": "交易所对手风险", "def": "托管/挪用/挤兑的结构性风险（FTX教训）"}, {"key": "prediction_market_pricing", "zh": "预测市场定价", "def": "事件概率的市场定价 vs 自有估计"}]}, {"group": "市场心理与行为", "owner": "凯文", "items": [{"key": "mr_market", "zh": "市场先生", "def": "报价服务你而非指导你"}, {"key": "fear_greed_cycle", "zh": "恐惧贪婪摆动", "def": "群体情绪钟摆与逆向时机"}, {"key": "envy_trap", "zh": "嫉妒陷阱", "def": "因他人赚得快而放弃自身体系"}, {"key": "narrative_contagion", "zh": "叙事传染", "def": "故事在市场中的传播与自我强化"}, {"key": "misjudgment_catalog", "zh": "误判心理清单", "def": "芒格25种误判倾向的具体应用"}, {"key": "contrarian_timing", "zh": "逆向时机", "def": "与共识相反且正确的双重条件"}, {"key": "patience_inaction", "zh": "耐心与不动", "def": "等待与空仓作为主动决策"}, {"key": "loss_aversion_discipline", "zh": "亏损处置纪律", "def": "止损/持有/加仓的心理与规则冲突"}, {"key": "overconfidence_check", "zh": "过度自信检验", "def": "对自身判断的系统性怀疑机制"}, {"key": "information_diet", "zh": "信息隔离", "def": "对市场噪音的主动屏蔽（巴菲特离场华尔街）"}]}];
+const MAIL = "zaneat768@gmail.com";
+const OWNERS = ["Lance","凯文","Zane","全部"];
+let who = localStorage.getItem("vr_who") || "";
+const S = JSON.parse(localStorage.getItem("vr_state") || "{}");
+const A = JSON.parse(localStorage.getItem("vr_adds") || "{}");
+
+function save(){ localStorage.setItem("vr_state", JSON.stringify(S)); localStorage.setItem("vr_adds", JSON.stringify(A)); localStorage.setItem("vr_who", who); upd(); }
+function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1800); }
+
+function renderWho(){
+  const w = document.getElementById("who"); w.innerHTML = "";
+  OWNERS.forEach(o=>{ const b=document.createElement("button"); b.textContent=o; if(o===who) b.classList.add("on");
+    b.onclick=()=>{ who=o; renderWho(); renderForm(); save(); }; w.appendChild(b); });
+}
+
+function renderForm(){
+  const f = document.getElementById("form"); f.innerHTML = "";
+  DATA.forEach((g,gi)=>{
+    if(who && who!=="全部" && g.owner!==who) return;
+    const h = document.createElement("div"); h.className="grp";
+    h.innerHTML = `<span>${g.group}</span><small>负责:${g.owner} · ${g.items.length}个</small>`;
+    f.appendChild(h);
+    g.items.forEach(it=>{
+      const st = S[it.key] || {};
+      const c = document.createElement("div"); c.className="card"+(st.act&&st.act!=="keep"?" changed":"");
+      c.innerHTML = `
+        <div class="k">${it.key}</div>
+        <div class="zh">${it.zh}</div>
+        <div class="def">${it.def}</div>
+        <div class="opts">
+          ${opt(it.key,"keep","保留",!st.act||st.act==="keep")}
+          ${opt(it.key,"redef","改定义",st.act==="redef")}
+          ${opt(it.key,"rename","改名",st.act==="rename")}
+          ${opt(it.key,"merge","合并到…",st.act==="merge")}
+          ${opt(it.key,"del","删",st.act==="del","del")}
+        </div>
+        <div class="extra ${st.act&&["redef","rename","merge"].includes(st.act)?"show":""}" id="ex_${it.key}">
+          <input placeholder="${ph(st.act)}" value="${esc(st.param||"")}" oninput="P('${it.key}',this.value)">
+        </div>
+        <div class="note"><input placeholder="备注（理由/边界说明/行话纠正，可留空；拿不准写?）" value="${esc(st.note||"")}" oninput="N('${it.key}',this.value)"></div>`;
+      f.appendChild(c);
+    });
+    const ab = document.createElement("div"); ab.className="addbox";
+    ab.innerHTML = `<h4>＋ 本组新增概念</h4><p>硬要求：必须写清"哪位作者在哪讲过"，没有语料支撑的不收。</p>
+      <div id="adds_${gi}"></div><button class="addbtn" onclick="addRow(${gi})">添加一个</button>`;
+    f.appendChild(ab);
+    renderAdds(gi);
+  });
+  upd();
+}
+function opt(k,v,txt,on,cls){ return `<label class="${cls||""}"><input type="radio" name="r_${k}" ${on?"checked":""} onchange="R('${k}','${v}')">${txt}</label>`; }
+function ph(a){ return a==="redef"?"新定义（一句话，用你们的行话）":a==="rename"?"新中文名":a==="merge"?"合并到哪个key（英文标签名）":""; }
+function esc(s){ return (s||"").replace(/"/g,"&quot;"); }
+window.R=(k,v)=>{ S[k]=S[k]||{}; S[k].act=v; if(!["redef","rename","merge"].includes(v)) S[k].param=""; save(); renderForm(); };
+window.P=(k,v)=>{ S[k]=S[k]||{}; S[k].param=v; save(); };
+window.N=(k,v)=>{ S[k]=S[k]||{}; S[k].note=v; save(); };
+window.addRow=(gi)=>{ A[gi]=A[gi]||[]; A[gi].push({key:"",zh:"",def:"",src:""}); save(); renderAdds(gi); };
+function renderAdds(gi){
+  const box = document.getElementById("adds_"+gi); if(!box) return; box.innerHTML="";
+  (A[gi]||[]).forEach((r,i)=>{
+    const d = document.createElement("div"); d.className="addrow";
+    d.innerHTML = `<input placeholder="英文key（小写下划线）" value="${esc(r.key)}" oninput="AF(${gi},${i},'key',this.value)">
+      <input placeholder="中文名" value="${esc(r.zh)}" oninput="AF(${gi},${i},'zh',this.value)">
+      <input placeholder="一句话定义" value="${esc(r.def)}" oninput="AF(${gi},${i},'def',this.value)">
+      <input placeholder="语料实例：哪位作者在哪讲过" value="${esc(r.src)}" oninput="AF(${gi},${i},'src',this.value)">`;
+    box.appendChild(d);
+  });
+}
+window.AF=(gi,i,f,v)=>{ A[gi][i][f]=v; save(); };
+
+function result(){
+  const lines = [`【词表评审结果】评审人:${who||"未选"} ${new Date().toISOString().slice(0,10)}`];
+  let n=0;
+  DATA.forEach((g,gi)=>{
+    if(who && who!=="全部" && g.owner!==who) return;
+    g.items.forEach(it=>{
+      const st=S[it.key]; if(!st) return;
+      const acts={redef:"改定义",rename:"改名",merge:"合并到",del:"删"};
+      if(st.act && st.act!=="keep"){ n++; lines.push(`${it.key}(${it.zh}) → ${acts[st.act]}${st.param?":"+st.param:""}${st.note?" ｜备注:"+st.note:""}`); }
+      else if(st.note){ lines.push(`${it.key}(${it.zh}) → 保留 ｜备注:${st.note}`); }
+    });
+    (A[gi]||[]).forEach(r=>{ if(r.key||r.zh){ n++; lines.push(`新增[${g.group}] ${r.key}(${r.zh}): ${r.def} ｜语料:${r.src}`); } });
+  });
+  if(n===0 && lines.length===1) lines.push("（全部保留，无改动）");
+  return lines.join("\n");
+}
+function upd(){
+  let n=0;
+  Object.values(S).forEach(st=>{ if(st.act&&st.act!=="keep") n++; });
+  Object.values(A).forEach(rs=>rs.forEach(r=>{ if(r.key||r.zh) n++; }));
+  document.getElementById("stat").textContent = `改动 ${n} 条`;
+}
+document.getElementById("btnCopy").onclick = async ()=>{
+  const t = result();
+  try{ await navigator.clipboard.writeText(t); toast("已复制，粘贴到群里发给 Zane 即可"); }
+  catch(e){ prompt("手动复制以下内容:", t); }
+};
+document.getElementById("btnMail").onclick = ()=>{
+  const t = result();
+  location.href = `mailto:${MAIL}?subject=${encodeURIComponent("词表评审-"+(who||"未署名"))}&body=${encodeURIComponent(t)}`;
+};
+renderWho(); renderForm();
+</script>
+</body>
+</html>
