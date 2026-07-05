@@ -48,8 +48,7 @@ h1 { font-size:20px; margin:12px 0 4px; }
 <div class="wrap">
 <h1>概念词表评审 v0</h1>
 <div class="sub">
-先点你的名字，只显示你负责的部分。<b>默认=保留，只动有意见的条目。</b>每条约30秒：①能想起2个真实例子吗？②和相近标签分得开吗？③叫法是圈内行话吗？<br>
-拿不准就选"保留"并在备注写 <b>?</b>。全部看完后点底部<b>「复制结果」</b>发回群里，或<b>「邮件提交」</b>。填写自动保存在本机，中途关掉也不丢。
+本表一次收齐三件事：<b>①词表评审 ②萃取样品打分 ③测评题抽检</b>，外加两道可选开放题。先点你的名字。<br><b>词表部分：默认=保留，只动有意见的条目</b>；拿不准备注写<b>?</b>。填写自动保存在本机，中途关掉不丢。全部完成后点底部<b>「复制结果」</b>或<b>「邮件提交」</b>。
 </div>
 <div class="who" id="who"></div>
 <div id="form"></div>
@@ -63,6 +62,7 @@ h1 { font-size:20px; margin:12px 0 4px; }
 <script>
 const DATA = [{"group": "通用推理模式", "owner": "Lance", "items": [{"key": "inversion", "zh": "反向思考", "def": "先问反面（如何失败/什么摧毁它）再推正面"}, {"key": "reductio", "zh": "归谬法", "def": "假设对方命题成立推出矛盾"}, {"key": "definition_replacement", "zh": "定义替换", "def": "用更本质的定义替换流行定义（如风险=永久损失而非波动）"}, {"key": "base_rate", "zh": "基准率思维", "def": "用历史同类案例的统计频率作先验"}, {"key": "expected_value", "zh": "期望值计算", "def": "概率加权收益/损失的显式计算"}, {"key": "asymmetry", "zh": "不对称性/凸性", "def": "上行与下行的非对称暴露（凸性/期权性）"}, {"key": "second_order", "zh": "第二层思维", "def": "共识已定价，超额来自对共识的再判断"}, {"key": "reflexivity", "zh": "反身性", "def": "价格反过来改变基本面的双向循环"}, {"key": "circle_of_competence", "zh": "能力圈", "def": "知道边界比扩大范围重要"}, {"key": "margin_of_safety", "zh": "安全边际", "def": "价格与估值间的容错缓冲"}, {"key": "incentives", "zh": "激励机制分析", "def": "行为由激励结构而非宣称的价值观决定"}, {"key": "institutional_imperative", "zh": "制度性强制力", "def": "组织模仿/惯性/吸收资金的系统性非理性"}, {"key": "opportunity_cost", "zh": "机会成本", "def": "以最佳替代方案为标尺衡量决策"}, {"key": "time_horizon_arbitrage", "zh": "时间维度套利", "def": "更长期限本身构成的竞争优势"}, {"key": "position_sizing", "zh": "仓位管理", "def": "下注大小与确信度/赔率的匹配"}, {"key": "thesis_discipline", "zh": "论文纪律", "def": "持仓理由被证伪即离场，与价格无关"}, {"key": "calibration", "zh": "置信校准", "def": "区分确定/大概率/猜测并如实表达"}, {"key": "mistake_analysis", "zh": "错误复盘", "def": "对自身错误的结构化归因与修正"}, {"key": "knowing_vs_doing", "zh": "知行分裂", "def": "明知正确做法而情绪驱动违背（利弗莫尔棉花）"}, {"key": "consensus_mapping", "zh": "共识定位", "def": "先判断市场已相信什么再找分歧点"}, {"key": "regime_dependence", "zh": "环境依赖性", "def": "结论只在特定市场环境成立，环境切换即失效"}, {"key": "aggregation_of_clues", "zh": "多源线索交叉验证", "def": "独立信息源的相互印证与矛盾裁决"}]}, {"group": "估值与企业分析", "owner": "Lance", "items": [{"key": "intrinsic_value", "zh": "内在价值", "def": "未来现金流折现的估值锚"}, {"key": "owner_earnings", "zh": "股东盈余", "def": "净利+折旧-维持性资本开支"}, {"key": "moat", "zh": "护城河", "def": "阻止竞争侵蚀超额回报的结构性壁垒"}, {"key": "pricing_power", "zh": "定价权", "def": "提价不失客户的能力（特许经营权检验）"}, {"key": "reinvestment_runway", "zh": "再投资跑道", "def": "高回报率下持续投入增量资本的空间"}, {"key": "capital_allocation", "zh": "资本配置", "def": "管理层对留存利润的配置质量"}, {"key": "buyback_discipline", "zh": "回购纪律", "def": "回购仅在价格低于内在价值时创造价值"}, {"key": "quality_vs_price", "zh": "质量与价格权衡", "def": "伟大公司合理价 vs 平庸公司便宜价"}, {"key": "earnings_quality", "zh": "盈利质量", "def": "报告利润与真实经济利润的差异识别"}, {"key": "accounting_redflags", "zh": "财务红旗", "def": "造假/操纵的报表信号"}, {"key": "management_assessment", "zh": "管理层评估", "def": "能力/诚信/股东导向的判断"}, {"key": "power_law_returns", "zh": "幂律回报", "def": "极少数公司创造绝大部分财富（贝森宾德）"}, {"key": "expectations_investing", "zh": "预期投资", "def": "股价隐含预期的反推与验证（莫布森）"}, {"key": "cross_document_check", "zh": "跨文档交叉验证", "def": "多份研报/财报/新闻的共识与分歧提取"}]}, {"group": "宏观与固收", "owner": "Zane", "items": [{"key": "credit_cycle", "zh": "信贷周期", "def": "信贷扩张收缩驱动的繁荣萧条序列"}, {"key": "liquidity_plumbing", "zh": "货币管道", "def": "准备金/回购/互换额度等美元流动性机制（Pozsar）"}, {"key": "duration_risk", "zh": "久期风险", "def": "利率变动对债券价格的敏感度管理"}, {"key": "credit_spread", "zh": "信用利差", "def": "利差水平/分位与风险补偿的判断"}, {"key": "covenant_analysis", "zh": "条款分析", "def": "债券文件中投资者保护条款的强弱"}, {"key": "capital_structure", "zh": "资本结构分层", "def": "偿付顺位与结构性次级问题"}, {"key": "default_recovery", "zh": "违约与回收", "def": "违约概率与回收率的情景估算"}, {"key": "distressed_cycle", "zh": "困境债周期", "def": "强制卖盘/流动性折价中的逆向机会（马克斯）"}, {"key": "fed_reaction_function", "zh": "央行反应函数", "def": "货币当局的目标与行为模式推断"}, {"key": "debt_sustainability", "zh": "债务可持续性", "def": "债务/收入/利率的长期动态（达利欧/Hunt）"}, {"key": "inflation_regime", "zh": "通胀环境", "def": "通胀/通缩环境判断及资产含义"}, {"key": "currency_dynamics", "zh": "汇率动力学", "def": "利差/资本流动/政策的汇率传导"}, {"key": "fallen_angel", "zh": "评级悬崖", "def": "评级下调触发的被动抛售与技术性错价"}, {"key": "cross_market_rv", "zh": "跨市场比价", "def": "境内外/币种间同风险资产的相对价值"}]}, {"group": "A股与博弈", "owner": "凯文", "items": [{"key": "sentiment_cycle", "zh": "情绪周期", "def": "启动/发酵/高潮/分歧/退潮的市场情绪阶段"}, {"key": "limit_up_dynamics", "zh": "涨停板博弈", "def": "连板梯队/封单/炸板率的短线信号体系"}, {"key": "hot_money_behavior", "zh": "游资行为", "def": "席位性质与接力/一日游模式识别"}, {"key": "theme_speculation", "zh": "题材炒作", "def": "题材生命周期与龙头/补涨结构"}, {"key": "policy_market", "zh": "政策市", "def": "政策表态强度分级与兑现率判断"}, {"key": "weak_side_system", "zh": "弱者体系", "def": "承认信息劣势前提下的赔率化决策（冯柳）"}, {"key": "chan_structure", "zh": "缠论结构", "def": "走势分类/中枢/背驰的技术框架"}, {"key": "retail_structure", "zh": "散户结构", "def": "散户主导市场的行为特征与反身效应"}, {"key": "northbound_flow", "zh": "北向资金", "def": "外资流向的性质与风格含义"}, {"key": "disclosure_decoding", "zh": "公告解码", "def": "减持/回购/业绩预告的真实信号还原"}, {"key": "analyst_euphemism", "zh": "研报话外之音", "def": "评级通胀语境下的措辞解码"}, {"key": "shell_value", "zh": "壳价值与保壳", "def": "退市规则约束下的博弈估值"}, {"key": "crowding_unwind", "zh": "抱团瓦解", "def": "机构持仓拥挤的形成与崩解信号"}]}, {"group": "商品与CTA", "owner": "Zane", "items": [{"key": "term_structure", "zh": "期限结构", "def": "contango/backwardation 及展期收益"}, {"key": "inventory_basis", "zh": "库存与基差", "def": "现货紧张度的核心证据链"}, {"key": "supply_shock", "zh": "供给冲击", "def": "地缘/天气/事故的冲击幅度与衰减估算"}, {"key": "industry_margin", "zh": "产业链利润", "def": "上下游利润分配与跨品种套利"}, {"key": "cot_positioning", "zh": "持仓结构", "def": "投机/商业持仓的拥挤度与反转信号"}, {"key": "delivery_game", "zh": "交割博弈", "def": "仓单/持仓比与逼仓风险"}, {"key": "trend_following", "zh": "趋势跟踪", "def": "系统化的入场/加仓/离场规则（海龟）"}, {"key": "systematic_discipline", "zh": "系统纪律", "def": "规则执行与主观干预的边界（Seykota）"}, {"key": "seasonality", "zh": "季节性", "def": "供需的历法规律与偏离判断"}, {"key": "gold_macro", "zh": "黄金宏观定价", "def": "实际利率/央行购金/避险的因子切换"}, {"key": "convexity_hedging", "zh": "凸性对冲", "def": "尾部保护的成本与配置（Cole/Taleb）"}]}, {"group": "Crypto", "owner": "Lance", "items": [{"key": "onchain_forensics", "zh": "链上取证", "def": "地址实体/交易所流向的行为推断"}, {"key": "funding_dynamics", "zh": "资金费率结构", "def": "永续费率/OI/爆仓密度的短线体系"}, {"key": "liquidation_cascade", "zh": "清算瀑布", "def": "杠杆连锁清算的路径推演"}, {"key": "tokenomics", "zh": "代币经济", "def": "解锁/通胀/质押的供给动力学"}, {"key": "stablecoin_risk", "zh": "稳定币风险", "def": "脱锚性质分类与死亡螺旋条件"}, {"key": "altseason_rotation", "zh": "山寨轮动", "def": "BTC主导率与板块扩散的周期结构"}, {"key": "crypto_macro_link", "zh": "币宏观联动", "def": "美元流动性与加密资产的传导（Hayes）"}, {"key": "defi_yield_decomposition", "zh": "收益分解", "def": "真实收益与补贴的区分及风险定价"}, {"key": "exchange_counterparty", "zh": "交易所对手风险", "def": "托管/挪用/挤兑的结构性风险（FTX教训）"}, {"key": "prediction_market_pricing", "zh": "预测市场定价", "def": "事件概率的市场定价 vs 自有估计"}]}, {"group": "市场心理与行为", "owner": "凯文", "items": [{"key": "mr_market", "zh": "市场先生", "def": "报价服务你而非指导你"}, {"key": "fear_greed_cycle", "zh": "恐惧贪婪摆动", "def": "群体情绪钟摆与逆向时机"}, {"key": "envy_trap", "zh": "嫉妒陷阱", "def": "因他人赚得快而放弃自身体系"}, {"key": "narrative_contagion", "zh": "叙事传染", "def": "故事在市场中的传播与自我强化"}, {"key": "misjudgment_catalog", "zh": "误判心理清单", "def": "芒格25种误判倾向的具体应用"}, {"key": "contrarian_timing", "zh": "逆向时机", "def": "与共识相反且正确的双重条件"}, {"key": "patience_inaction", "zh": "耐心与不动", "def": "等待与空仓作为主动决策"}, {"key": "loss_aversion_discipline", "zh": "亏损处置纪律", "def": "止损/持有/加仓的心理与规则冲突"}, {"key": "overconfidence_check", "zh": "过度自信检验", "def": "对自身判断的系统性怀疑机制"}, {"key": "information_diet", "zh": "信息隔离", "def": "对市场噪音的主动屏蔽（巴菲特离场华尔街）"}]}];
 const MAIL = "123128848@qq.com";
+const EXTRA = {"samples": {"common": [{"id": "SMP1", "type": "对话型三元组（年会萃取）", "body": "问：LTCM的收敛交易事后看是对的（价差最终收敛），团队聪明正派经验足，为什么基金死了？给出一般规律。\n\n推理链：判断正确性与存活性分离→25倍净资产杠杆使中途波动在到达终点前击穿本金→反事实：同一组头寸在1-2倍净资产下安然获利（'没能把手里的牌打完'）。\n\n结论：死因是仓位与路径风险错配，不是判断错误——毁掉聪明人的是对的想法配上活不到兑现的仓位。\n\n[来源：2008年会逐字稿，引文已程序校验]"}, {"id": "SMP2", "type": "认错精萃（五段结构）", "body": "德鲁肯米勒2000年3月：①原始判断全对——1月清仓科技股'104倍市盈率this is nuts'；②枪手每天+3%刺激嫉妒，'I couldn't help myself'，顶部1小时内买入60亿，六周亏30亿；③无需发现——全程清醒：'我没学到任何东西，我早就知道不该做'；④修正：防御靠结构隔离不靠认知；⑤泛化：知行分裂独立于认知水平，评估交易员时'知道'与'能执行'必须分开测。\n\n[来源：Lost Tree Club 2015逐字稿，双引文已校验]"}], "Lance": [{"id": "SMP3", "type": "论证型洞见（备忘录萃取）", "body": "洞见：'高风险投资提供高回报'是流行谬误——若高风险能可靠产生高回报，它们就不是高风险了。正确表述：高风险投资必须提供更高'预期'回报以吸引资本，但没有东西保证兑现。\n\n论证方式：归谬法（一步毙命）\n限定条件：修正表述针对定价公平时\n原文锚：'if riskier investments reliably produced higher returns, they wouldn't be riskier!'\n\n[来源：马克斯2006年Risk备忘录]"}], "凯文": [{"id": "SMP4", "type": "认错精萃（中文，五段结构）", "body": "段永平做空百度：①方向判断没错（百度后来真跌了）且此前连胜'有点飘飘然'；②三层错：做空收益结构本身不对（对基本面还要对市场疯狂）+漏了政策环境变量+过程失控'小玩玩→不服输→被夹空投降'，亏1.5-2亿美金；③市场直接宣判，且发生在巴菲特告诫之后——明知故犯；④修正：绝对化不为清单'以后不做空任何股票'；⑤泛化：方向对≠交易对；最大代价是机会成本（现金耗尽错过金融危机的买点）。\n\n[来源：段永平投资问答录，引文已校验]"}], "Zane": [{"id": "SMP5", "type": "对话型三元组（固收向）", "body": "问：2008年2月，AAA级免税市政债拍卖利率一周3.5%→8%→10%；同一债券同一券商同一时刻，一页11.3%成交另一页6%。你的判断和行动？\n\n推理链：信用无争议+同物同时不同价=内部一致性破裂→纯技术性错位（拍卖机制失灵/强制卖盘），此证据不依赖任何宏观模型→历史同构：1998 LTCM后、1974股市。\n\n结论：确认极端错位，在11.3%一侧买入；'这种时刻能赚到不寻常的钱'。\n\n[来源：2008年会逐字稿，含数字链quantitative_core，引文已校验]"}]}, "evalchecks": {"Lance": {"id": "EV017", "q": "1999年5月：电信股（AT&T/诺基亚）增长空间巨大、利润率可观，看起来是完美标的。请解构为什么'伟大行业'不等于'伟大投资'，用20世纪最强的两个行业作例证。", "rubric": "必须覆盖：汽车与飞机行业投资者集体亏损的例证｜AT&T过去15年真实ROE很差的事实核查｜增长的价值取决于竞争结构能否留存利润｜能力圈的诚实。扣分项：用后验的电信结局作答｜把拒绝归因于保守而非结构分析"}, "凯文": {"id": "EV104", "q": "主流题材当日走强，龙头一字封死买不进。甲说'龙头理论只能买龙头'放弃；乙买入板块内低位跟风。什么条件下乙对？什么条件下变成接补跌？核心变量是什么？", "rubric": "必须覆盖：买龙头的真实依据是板块动能与溢价未反应，不是胆子大｜跟风的依据是龙头赚钱效应十足且跟风尚处低位（套利关系）｜龙头理论并不科学，没有永远的龙头｜大盘转弱时强势品种有补跌危险。扣分项：把只买龙头当铁律｜用事后涨跌评判决策"}, "Zane": {"id": "EV053", "q": "2018年8月：一个月期国库券收益率历史上低于联储o/n RRP利率，现在持续高于它；RRP用量归零；国库券供给9月前再增1500亿。解读管道含义——'行政地板'被什么取代了？", "rubric": "必须覆盖：有效地板从RRP切换为bill收益率（leaky floor became an escalator）｜机制=货币基金在RRP与bills间的选择（bills有日内流动性优势）｜RRP归零是量化证据｜财政发力是供给源头。扣分项：把RRP归零读成流动性充裕｜不区分行政地板与有效地板"}}};
 const OWNERS = ["Lance","凯文","Zane","全部"];
 let who = localStorage.getItem("vr_who") || "";
 const S = JSON.parse(localStorage.getItem("vr_state") || "{}");
@@ -110,6 +110,53 @@ function renderForm(){
     f.appendChild(ab);
     renderAdds(gi);
   });
+
+  // ===== Part 2 样品盲评 =====
+  const P2 = JSON.parse(localStorage.getItem("vr_p2")||"{}");
+  window.vrP2 = P2;
+  const smp = [...EXTRA.samples.common, ...((who&&who!=="全部")?(EXTRA.samples[who]||[]):[].concat(EXTRA.samples.Lance,EXTRA.samples["凯文"],EXTRA.samples.Zane))];
+  const h2 = document.createElement("div"); h2.className="grp"; h2.innerHTML = `<span>二、萃取样品打分</span><small>${smp.length}条 · 按四档给分</small>`; f.appendChild(h2);
+  const tip2 = document.createElement("div"); tip2.className="sub"; tip2.innerHTML = "这些是训练数据的样品。评分口径：<b>100</b>=推理结构忠实原作者、可直接当标尺｜<b>80</b>=结论对但推理是重构的｜<b>60</b>=只有金句没有推导｜<b>40以下</b>=有错/编造。评语一句话即可（哪里不对/哪里失真）。"; f.appendChild(tip2);
+  smp.forEach(s=>{
+    const st = P2[s.id]||{};
+    const c = document.createElement("div"); c.className="card"+(st.score?" changed":"");
+    c.innerHTML = `<div class="k">${s.type}</div>
+      <div class="def" style="white-space:pre-wrap;color:var(--text);font-size:13.5px;background:#f8fafc;border-radius:8px;padding:10px;margin:6px 0">${s.body}</div>
+      <div class="opts">${["100","80","60","40以下"].map(v=>`<label><input type="radio" name="p2_${s.id}" ${st.score===v?"checked":""} onchange="P2S('${s.id}','${v}')">${v}</label>`).join("")}</div>
+      <div class="note"><input placeholder="一句话评语（可留空）" value="${esc(st.c||"")}" oninput="P2C('${s.id}',this.value)"></div>`;
+    f.appendChild(c);
+  });
+  // ===== Part 3 测评题抽检 =====
+  const P3 = JSON.parse(localStorage.getItem("vr_p3")||"{}");
+  window.vrP3 = P3;
+  const checks = (who&&who!=="全部")?[EXTRA.evalchecks[who]].filter(Boolean):Object.values(EXTRA.evalchecks);
+  if(checks.length){
+    const h3 = document.createElement("div"); h3.className="grp"; h3.innerHTML = `<span>三、测评题抽检</span><small>${checks.length}题 · 两个判断</small>`; f.appendChild(h3);
+    checks.forEach(ec=>{
+      const st = P3[ec.id]||{};
+      const c = document.createElement("div"); c.className="card"+(st.real||st.fair?" changed":"");
+      c.innerHTML = `<div class="k">${ec.id}</div>
+        <div class="def" style="white-space:pre-wrap;color:var(--text);font-size:13.5px;background:#f8fafc;border-radius:8px;padding:10px;margin:6px 0"><b>题目：</b>${ec.q}\n\n<b>评分标准：</b>${ec.rubric}</div>
+        <div style="font-size:13px;margin:4px 0">机构里真会有人这么问吗？</div>
+        <div class="opts">${["会","不会","问法要改"].map(v=>`<label><input type="radio" name="p3r_${ec.id}" ${st.real===v?"checked":""} onchange="P3F('${ec.id}','real','${v}')">${v}</label>`).join("")}</div>
+        <div style="font-size:13px;margin:8px 0 4px">按这个评分标准打分公平吗？</div>
+        <div class="opts">${["公平","缺要点","扣分项不对"].map(v=>`<label><input type="radio" name="p3f_${ec.id}" ${st.fair===v?"checked":""} onchange="P3F('${ec.id}','fair','${v}')">${v}</label>`).join("")}</div>
+        <div class="note"><input placeholder="要改的话怎么改（可留空）" value="${esc(st.c||"")}" oninput="P3F('${ec.id}','c',this.value)"></div>`;
+      f.appendChild(c);
+    });
+  }
+  // ===== Part 4 开放题（可选）=====
+  const P4 = JSON.parse(localStorage.getItem("vr_p4")||"{}");
+  window.vrP4 = P4;
+  const h4 = document.createElement("div"); h4.className="grp"; h4.innerHTML = `<span>四、两道开放题</span><small>可选，但很值钱</small>`; f.appendChild(h4);
+  const c4 = document.createElement("div"); c4.className="card";
+  c4.innerHTML = `<div style="font-size:14px;font-weight:600;margin-bottom:4px">1. 你交易生涯里印象最深的一次错误</div>
+    <div class="def">当时怎么想的→为什么错了→怎么发现的→之后改了什么。三五句话即可，这类一手复盘是训练数据里最稀缺的。</div>
+    <div class="note"><input placeholder="写在这里（可留空）" value="${esc(P4.q1||"")}" oninput="P4F('q1',this.value)"></div>
+    <div style="font-size:14px;font-weight:600;margin:12px 0 4px">2. 你还能搞到什么别人拿不到的语料/数据/账号？</div>
+    <div class="def">研报账号、内部复盘、行业群精华、老论坛存档……随手列。</div>
+    <div class="note"><input placeholder="写在这里（可留空）" value="${esc(P4.q2||"")}" oninput="P4F('q2',this.value)"></div>`;
+  f.appendChild(c4);
   upd();
 }
 function opt(k,v,txt,on,cls){ return `<label class="${cls||""}"><input type="radio" name="r_${k}" ${on?"checked":""} onchange="R('${k}','${v}')">${txt}</label>`; }
@@ -131,6 +178,10 @@ function renderAdds(gi){
   });
 }
 window.AF=(gi,i,f,v)=>{ A[gi][i][f]=v; save(); };
+window.P2S=(id,v)=>{ vrP2[id]=vrP2[id]||{}; vrP2[id].score=v; localStorage.setItem("vr_p2",JSON.stringify(vrP2)); };
+window.P2C=(id,v)=>{ vrP2[id]=vrP2[id]||{}; vrP2[id].c=v; localStorage.setItem("vr_p2",JSON.stringify(vrP2)); };
+window.P3F=(id,f,v)=>{ vrP3[id]=vrP3[id]||{}; vrP3[id][f]=v; localStorage.setItem("vr_p3",JSON.stringify(vrP3)); };
+window.P4F=(f,v)=>{ vrP4[f]=v; localStorage.setItem("vr_p4",JSON.stringify(vrP4)); };
 
 function result(){
   const lines = [`【词表评审结果】评审人:${who||"未选"} ${new Date().toISOString().slice(0,10)}`];
@@ -145,7 +196,15 @@ function result(){
     });
     (A[gi]||[]).forEach(r=>{ if(r.key||r.zh){ n++; lines.push(`新增[${g.group}] ${r.key}(${r.zh}): ${r.def} ｜语料:${r.src}`); } });
   });
-  if(n===0 && lines.length===1) lines.push("（全部保留，无改动）");
+  if(n===0) lines.push("（词表全部保留）");
+  const P2 = JSON.parse(localStorage.getItem("vr_p2")||"{}");
+  const p2k = Object.keys(P2).filter(k=>P2[k].score||P2[k].c);
+  if(p2k.length){ lines.push("【样品打分】"); p2k.forEach(k=>lines.push(`${k}: ${P2[k].score||"-"}分${P2[k].c?" ｜"+P2[k].c:""}`)); }
+  const P3 = JSON.parse(localStorage.getItem("vr_p3")||"{}");
+  const p3k = Object.keys(P3).filter(k=>P3[k].real||P3[k].fair||P3[k].c);
+  if(p3k.length){ lines.push("【测评题抽检】"); p3k.forEach(k=>lines.push(`${k}: 真实性=${P3[k].real||"-"} rubric=${P3[k].fair||"-"}${P3[k].c?" ｜"+P3[k].c:""}`)); }
+  const P4 = JSON.parse(localStorage.getItem("vr_p4")||"{}");
+  if(P4.q1||P4.q2){ lines.push("【开放题】"); if(P4.q1) lines.push("最深错误: "+P4.q1); if(P4.q2) lines.push("独家语料: "+P4.q2); }
   return lines.join("\n");
 }
 function upd(){
